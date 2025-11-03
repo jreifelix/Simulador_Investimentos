@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Investimentos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="theme-toggle">
+      <button id="themeToggle" aria-label="Alternar tema">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+    
+    <div id="main-app" class="container">
+      <header>
+        <h1>Simulador de Investimentos</h1>
+      </header>
+      
+      <div class="content-wrapper">
+        <!-- Formulário de Entrada -->
+        <section class="input-section">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-sliders-h"></i> Parâmetros da Simulação</h2>
+            </div>
+            <div class="card-body">
+              <form id="investmentForm">
+                <div class="form-group">
+                  <label for="initialInvestment">Investimento Inicial (€):</label>
+                  <div class="input-with-icon">
+                    <input type="number" id="initialInvestment" min="0" step="100" value="1000" required>
+                  </div>
+                  <small class="form-note">Valor inicial a ser investido</small>
+                </div>
+                
+                <div class="form-group">
+                  <label for="periodicContribution">Reforço Periódico (€):</label>
+                  <div class="input-with-icon">
+                    
+                    <input type="number" id="periodicContribution" min="0" step="50" value="100" required>
+                </div>
+				<small class="form-note">Valor a ir investido</small>
+				<small class="form-note"></small>
+                
+                <div class="form-group">
+                  <label>Periodicidade:</label>
+                  <div class="radio-group">
+                    <label class="radio-container">
+                      <input type="radio" name="contributionFrequency" value="monthly" checked>
+                      <span class="radio-label">Mensal</span>
+                    </label>
+                    <label class="radio-container">
+                      <input type="radio" name="contributionFrequency" value="yearly">
+                      <span class="radio-label">Anual</span>
+                    </label>
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="interestRate">Taxa de Juro Anual (%):</label>
+                  <div class="input-with-icon">
+                    <input type="number" id="interestRate" min="0" max="100" step="0.1" value="5" required>
+                    <i class="fas fa-percent"></i>
+                  </div>
+                  <div class="range-slider">
+                    <input type="range" id="interestRateSlider" min="0" max="20" step="0.1" value="5">
+                    <div class="range-marks">
+                      <span>0%</span>
+                      <span>5%</span>
+                      <span>10%</span>
+                      <span>15%</span>
+                      <span>20%</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="investmentPeriod">Período de Investimento (anos):</label>
+                  <input type="number" id="investmentPeriod" min="1" max="50" step="1" value="10" required>
+                  <div class="range-slider">
+                    <input type="range" id="periodSlider" min="1" max="50" step="1" value="10">
+                    <div class="range-marks">
+                      <span>1</span>
+                      <span>10</span>
+                      <span>20</span>
+                      <span>30</span>
+                      <span>40</span>
+                      <span>50</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-actions">
+                  <button type="button" id="calculateBtn" class="btn primary">
+                    <i class="fas fa-calculator"></i> Calcular
+                  </button>
+                  <button type="reset" class="btn secondary">
+                    <i class="fas fa-redo"></i> Limpar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Resultados e Gráfico -->
+        <section class="results-section">
+          <!-- Resultados Principais -->
+          <div class="results-summary">
+            <div class="card result-card">
+              <div class="card-header">
+                <h3><i class="fas fa-chart-line"></i> Valor Final</h3>
+              </div>
+              <div class="card-body">
+                <div class="result-value"><span id="finalValue">0,00</span>€</div>
+              </div>
+            </div>
+            
+            <div class="card result-card">
+              <div class="card-header">
+                <h3><i class="fas fa-coins"></i> Total Investido</h3>
+              </div>
+              <div class="card-body">
+                <div class="result-value"><span id="totalInvested">0,00</span>€</div>
+              </div>
+            </div>
+            
+            <div class="card result-card">
+              <div class="card-header">
+                <h3><i class="fas fa-piggy-bank"></i> Juros Acumulados</h3>
+              </div>
+              <div class="card-body">
+                <div class="result-value"><span id="totalInterest">0,00</span>€</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Gráfico -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-area"></i> Evolução do Investimento</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="investmentChart"></canvas>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tabela de Evolução -->
+          <div class="card table-card">
+            <div class="card-header">
+              <h3><i class="fas fa-table"></i> Tabela de Evolução</h3>
+              <button id="toggleTableBtn" class="btn text">
+                <i class="fas fa-chevron-down"></i> Mostrar Detalhes
+              </button>
+            </div>
+            <div class="card-body table-container" id="tableContainer" style="display: none;">
+              <div class="table-responsive">
+                <table class="data-table" id="evolutionTable">
+                  <thead>
+                    <tr>
+                      <th>Ano</th>
+                      <th>Investimento Acumulado</th>
+                      <th>Juros no Ano</th>
+                      <th>Valor Acumulado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableBody">
+                    <!-- Dados serão preenchidos via JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      
+      <footer>
+        <p>&copy; 2025 Simulador de Investimentos. Todos os direitos reservados.</p>
+      </footer>
+    </div>
+    
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+    
+    <script src="script.js"></script>
+  </body>
+</html>
